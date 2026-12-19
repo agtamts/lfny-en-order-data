@@ -1,0 +1,31 @@
+name: auto-export-approved
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # 每小时第 7 分
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 导出核准数据
+        run: node export.mjs
+      - name: 有变化就提交
+        run: |
+          git config user.name "lfny-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if git diff --quiet approved.json; then
+            echo "无变化"
+          else
+            git add approved.json
+            git commit -m "auto-export $(date -u +%F_%H:%M)"
+            git push
+          fi
