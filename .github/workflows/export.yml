@@ -1,8 +1,6 @@
 name: auto-export-approved
 
 on:
-  schedule:
-    - cron: "7 * * * *"   # 每小时第 7 分
   workflow_dispatch: {}
 
 permissions:
